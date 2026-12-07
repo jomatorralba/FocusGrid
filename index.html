@@ -60,6 +60,9 @@ button{font:inherit;color:inherit}
 .who{display:flex;align-items:center;gap:10px;margin:18px 0 26px;font-size:15px}
 .who button{appearance:none;border:0;background:none;padding:6px 0;text-decoration:underline;cursor:pointer;color:var(--muted);min-height:44px}
 .today{border-left:4px solid var(--spark);padding:2px 0 2px 14px;margin-bottom:26px}
+@media (max-height:760px){
+  .word{font-size:clamp(46px,13vw,72px)} .who{margin:10px 0 16px} .today{margin-bottom:18px} .lv button{padding:10px 2px} .tag{font-size:17px}
+}
 .today b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;letter-spacing:-.01em}
 
 /* escalera de niveles */
@@ -84,6 +87,11 @@ button{font:inherit;color:inherit}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
 .stack{display:grid;gap:10px;margin-top:24px}
+/* Acción principal siempre visible sin desplazarse (móvil y tablet): barra fija al pie de la pantalla */
+.actions{position:sticky;bottom:0;z-index:2;display:grid;gap:10px;margin:20px -20px 0;
+  padding:16px 20px calc(14px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--bg) 82%,rgba(0,0,0,0))}
+.actions .btn[hidden]{display:none}
 .links{display:flex;gap:22px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .links button{appearance:none;border:0;background:none;color:var(--ink);text-decoration:underline;
   min-height:44px;cursor:pointer;font-size:16px}
@@ -189,9 +197,9 @@ td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:15px;whi
   <div class="today"><b id="todayHead">Hoy</b><span id="todayTxt">Aún no has practicado. Una sesión de 10 a 15 minutos es suficiente.</span></div>
   <p class="ladder-h">Niveles</p>
   <ol class="ladder" id="ladder"></ol>
-  <div class="stack">
+  <div class="actions">
     <button class="btn primary" id="startBtn">Empezar nivel 1</button>
-    <button class="btn ghost" id="reportBtn" disabled>Terminar y compartir resultados</button>
+    <button class="btn ghost" id="reportBtn" hidden>Terminar y compartir resultados</button>
   </div>
   <div class="links">
     <button id="aboutBtn">Fundamentos</button>
@@ -208,7 +216,7 @@ td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:15px;whi
   <div class="demo" aria-hidden="true"><div class="board" id="iDemo"></div></div>
   <div class="legend" id="iLegend"></div>
   <p class="muted" id="iMeta"></p>
-  <div class="stack"><button class="btn primary" id="goBtn">Empezar bloque</button></div>
+  <div class="actions"><button class="btn primary" id="goBtn">Empezar bloque</button></div>
 </div></section>
 
 <!-- TAREA -->
@@ -244,7 +252,7 @@ td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:15px;whi
   <div class="heat" id="rHeat" role="img" aria-label="Mapa de tiempos de respuesta por casilla"></div>
   <p class="muted small">Cada casilla muestra tu tiempo típico allí. Las casillas con borde no tuvieron objetivo y las ✕ son objetivos que se escaparon.</p>
   <p class="unlock" id="rUnlock"></p>
-  <div class="stack">
+  <div class="actions">
     <button class="btn primary" id="rNext"></button>
     <button class="btn ghost" id="rRepeat">Repetir este nivel</button>
   </div>
@@ -430,7 +438,7 @@ function renderHome(){
     ol.appendChild(li);
   });
   $('#startBtn').textContent = 'Empezar nivel '+S.sel;
-  $('#reportBtn').disabled = !tb.length;
+  $('#reportBtn').hidden = !tb.length;
 }
 $('#ladder').addEventListener('click', function(e){
   var b = e.target.closest('button[data-l]'); if (!b || b.disabled) return;
