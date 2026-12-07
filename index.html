@@ -1,646 +1,1036 @@
-<html><head><base href="https://ejercicio-concentracion.com/">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FOCUS GRID - Ejercicio de Atención y Concentración</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Grid | Atención visoespacial</title>
+<meta name="description" content="Entrena la atención para encontrar y responder a lo que aparece en cualquier parte de la pantalla. Con mapa de respuestas por zonas para el profesional.">
+<meta name="theme-color" content="#E7ECF0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Focus Grid">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316202D'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%2325344A'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' fill='%2325344A'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%2325344A'/%3E%3Ccircle cx='21.5' cy='21.5' r='4.5' fill='%2336C2E0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
-  :root {
-    --primary-color: #4a90e2;
-    --secondary-color: #f0f8ff;
-    --accent-color: #90ee90;
-    --text-color: #333;
-    --border-color: #ddd;
+/* Misma familia que Chispa, Faro, Huella, Foco y Tiza: una columna, arena oscura para la tarea; acento cian de Focus Grid. */
+:root{
+  --bg:#E7ECF0;--surface:#F8FAFB;--ink:#16202D;--muted:#566273;--line:#C7D0DA;
+  --spark:#36C2E0;--spark-ink:#03222B;--ok:#0F7A68;--err:#B42318;
+  --arena:#16202D;--arena-2:#25344A;--arena-ink:#EEF2F6;--arena-dim:#8796AB;--arena-ok:#4FD1B5;--arena-err:#FF8A80;
+  --heat-0:#E3F6FA;--heat-1:#0B3A4A;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111924;--surface:#18222F;--ink:#E6EBF1;--muted:#9AA6B6;--line:#2E3C4F;
+    --ok:#3CC3A6;--err:#F2706A;--arena:#0A1119;--arena-2:#1C2838;color-scheme:dark;
+    --heat-0:#1D3442;--heat-1:#BDEFFA;
   }
+}
+html{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body.tasking{height:100%;overflow:hidden}
+.screen{display:none}
+.screen.on{display:block}
+.wrap{max-width:560px;margin:0 auto;padding:20px 20px 36px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+p{margin:0 0 12px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--spark);outline-offset:3px}
 
-  body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    background-color: var(--secondary-color);
-    text-align: center;
-    position: relative;
-    color: var(--text-color);
-  }
+/* marca */
+.brand{margin:10px 0 2px}
+.word{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(52px,15vw,84px);
+  line-height:.9;letter-spacing:-.05em;margin:0;display:flex;align-items:flex-end;gap:.08em;flex-wrap:wrap}
+.word svg{width:.62em;height:.62em;flex:none;margin-bottom:.06em}
+.tag{font-size:18px;margin:8px 0 0;max-width:32ch}
+.who{display:flex;align-items:center;gap:10px;margin:18px 0 26px;font-size:15px}
+.who button{appearance:none;border:0;background:none;padding:6px 0;text-decoration:underline;cursor:pointer;color:var(--muted);min-height:44px}
+.today{border-left:4px solid var(--spark);padding:2px 0 2px 14px;margin-bottom:26px}
+.today b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;letter-spacing:-.01em}
 
-  #config, #game, #results, #heatmapContainer, #timeAnalysisContainer, #totalResultsContainer, #instructions {
-    background-color: white;
-    border-radius: 15px;
-    padding: 25px;
-    margin: 25px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    max-width: 90vw;
-    width: 100%;
-    transition: all 0.3s ease;
-  }
+/* escalera de niveles */
+.ladder-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 8px;letter-spacing:-.01em}
+.ladder{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.lv button{appearance:none;border:0;background:none;display:flex;align-items:center;gap:14px;width:100%;
+  padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left}
+.lv button:disabled{cursor:default}
+.lv .n{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;
+  border:1.5px solid var(--ink);font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+.lv.sel .n{background:var(--spark);border-color:var(--spark);color:var(--spark-ink)}
+.lv.locked{opacity:.48}
+.lv .nm{display:flex;flex-direction:column}
+.lv .nm b{font-weight:700}
+.lv small{color:var(--muted);font-size:14px}
 
-  #game, #results, #heatmapContainer, #timeAnalysisContainer, #totalResultsContainer, #instructions {
-    display: none;
-  }
+/* botones */
+.btn{appearance:none;border:0;display:flex;align-items:center;justify-content:center;width:100%;
+  min-height:58px;border-radius:16px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;
+  font-size:19px;letter-spacing:-.01em;cursor:pointer;touch-action:manipulation;padding:0 18px;text-decoration:none;text-align:center}
+.btn.primary{background:var(--spark);color:var(--spark-ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.stack{display:grid;gap:10px;margin-top:24px}
+.links{display:flex;gap:22px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.links button{appearance:none;border:0;background:none;color:var(--ink);text-decoration:underline;
+  min-height:44px;cursor:pointer;font-size:16px}
+h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.025em;line-height:1.05;margin:4px 0 12px}
+h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em;margin:28px 0 8px}
+.back{appearance:none;border:0;background:none;padding:8px 0;min-height:44px;text-decoration:underline;cursor:pointer;color:var(--muted)}
 
-  #grid, #heatmap {
-    display: grid;
-    gap: 15px;
-    margin: 25px auto;
-    justify-content: center;
-  }
+/* pantalla de tarea */
+#task.on{display:flex;flex-direction:column;height:100%}
+.tbar{display:flex;align-items:center;gap:12px;padding:6px 16px;font-weight:700;max-width:760px;width:100%;margin:0 auto}
+.tbar #tCount{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400}
+.tbar button{appearance:none;border:0;background:none;text-decoration:underline;padding:8px 0;min-height:44px;cursor:pointer}
+#arena{flex:1;min-height:0;margin:0 12px 12px;border-radius:24px;background:var(--arena);color:var(--arena-ink);
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:box-shadow .12s;
+  max-width:736px;width:calc(100% - 24px);align-self:center}
+#arena.ok{box-shadow:inset 0 0 0 5px var(--arena-ok)}
+#arena.err{box-shadow:inset 0 0 0 5px var(--arena-err)}
+.board{display:grid;gap:var(--gap,8px);width:var(--side,300px);height:var(--side,300px)}
+.cell{appearance:none;border:0;border-radius:var(--rad,12px);background:var(--arena-2);padding:0;
+  display:grid;place-items:center;cursor:pointer;touch-action:manipulation;position:relative}
+.cell i{display:block;border-radius:50%;width:66%;height:66%;background:var(--spark);transform:scale(.4);opacity:0;transition:transform .08s ease-out,opacity .08s}
+.cell.t i{transform:scale(1);opacity:1}
+.cell.d i{border-radius:6px;background:transparent;box-shadow:inset 0 0 0 4px var(--arena-dim);width:52%;height:52%;transform:scale(1);opacity:1}
+.cell.hit{background:#2F5B5A}
+.cell.miss{box-shadow:inset 0 0 0 3px var(--arena-err)}
+.ready{position:absolute;inset:0;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:700;
+  background:rgba(10,17,25,.6);pointer-events:none}
+.ready:empty{display:none}
+.pause{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:rgba(10,17,25,.88);padding:24px;text-align:center;z-index:3}
+.pause.on{display:flex}
+.pause b{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;letter-spacing:-.02em}
+.pause p{margin:0;max-width:34ch;color:var(--arena-ink);opacity:.85}
+.pause .btn{max-width:320px}
+html,body{overscroll-behavior:none}
+#tfb{position:absolute;top:10px;left:0;right:0;text-align:center;font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;min-height:24px;pointer-events:none}
+#tfb.ok{color:var(--arena-ok)}
+#tfb.err{color:var(--arena-err)}
+.limit{position:absolute;left:0;right:0;bottom:0;height:6px}
+.limit i{display:block;height:100%;width:100%;background:var(--spark);opacity:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-  .cell {
-    width: 60px;
-    height: 60px;
-    border: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 5px;
-    background-color: white;
-  }
+/* instrucciones */
+.demo{background:var(--arena);border-radius:20px;height:200px;display:grid;place-items:center;margin:18px 0}
+.demo .board{--side:150px;--gap:6px;--rad:8px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 6px;font-size:15px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend .dot{width:18px;height:18px;border-radius:50%;background:var(--spark);box-shadow:0 0 0 2px var(--arena) inset}
+.legend .sq{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 3px var(--muted)}
 
-  .cell:hover {
-    transform: scale(1.05);
-  }
+/* resultado */
+.big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(88px,30vw,150px);
+  line-height:.88;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.big .unit{font-size:.26em;letter-spacing:0;margin-left:8px;color:var(--muted);font-weight:600}
+.msg{font-size:18px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);margin:18px 0 0}
+.stats div{padding:10px 8px 0 0}
+.stats dt{font-size:14px;color:var(--muted)}
+.stats dd{margin:2px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
+.unlock{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--spark);color:var(--spark-ink);font-weight:700}
+.unlock:empty{display:none}
 
-  .target {
-    background-color: var(--accent-color);
-    animation: pulse 1s infinite;
-  }
+/* mapa de respuestas */
+.heat{display:grid;gap:4px;width:min(100%,360px);margin:14px 0 6px}
+.heat div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05;text-align:center}
+.heat .none{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted);font-weight:400}
+.heat .x{display:block;font-size:11px;color:var(--err);font-weight:700}
+.scale{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.scale i{display:block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--heat-0),var(--heat-1))}
 
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-  }
-
-  .heatmap-cell {
-    width: 60px;
-    height: 60px;
-    border: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    padding: 5px;
-    box-sizing: border-box;
-    border-radius: 5px;
-  }
-
-  .heatmap-time {
-    margin-top: auto;
-    font-weight: bold;
-  }
-
-  button {
-    margin: 15px;
-    padding: 12px 25px;
-    font-size: 16px;
-    cursor: pointer;
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-  }
-
-  button:hover {
-    background-color: #357ae8;
-    transform: translateY(-2px);
-  }
-
-  #timeAnalysisChart {
-    max-width: 100%;
-    height: auto;
-    margin-top: 20px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 25px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  }
-
-  th, td {
-    border: 1px solid var(--border-color);
-    padding: 12px;
-    text-align: left;
-  }
-
-  th {
-    background-color: var(--primary-color);
-    color: white;
-  }
-
-  tr:nth-child(even) {
-    background-color: #f9f9f9;
-  }
-
-  @media (max-width: 600px) {
-    .cell, .heatmap-cell {
-      width: 50px;
-      height: 50px;
-      font-size: 12px;
-    }
-    button {
-      padding: 10px 20px;
-      font-size: 14px;
-    }
-  }
-
-  #fullscreenGame {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: white;
-    z-index: 1000;
-    overflow: hidden;
-  }
-
-  #fullscreenGrid {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  h1 {
-    color: var(--primary-color);
-    margin-bottom: 30px;
-    font-size: 2.5em;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 300;
-  }
-
-  #footer {
-    position: fixed;
-    bottom: 10px;
-    right: 10px;
-    text-align: right;
-    font-size: 12px;
-    color: #666;
-    background-color: rgba(255, 255, 255, 0.8);
-    padding: 10px;
-    border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  #footer:hover {
-    background-color: rgba(255, 255, 255, 1);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-  }
-
-  #footer p {
-    margin: 2px 0;
-  }
-
-  #footer .brand {
-    font-weight: bold;
-    color: var(--primary-color);
-    font-size: 14px;
-  }
-
-  input[type="number"] {
-    width: 60px;
-    padding: 8px;
-    margin: 5px;
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-  }
-
-  label {
-    font-weight: 300;
-    margin-right: 10px;
-  }
-
-  #fullscreenTimer {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 24px;
-    font-weight: 300;
-    background-color: rgba(255, 255, 255, 0.8);
-    padding: 10px 20px;
-    border-radius: 25px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  }
+/* informe */
+.tbl{overflow-x:auto;margin:10px -20px 0;padding:0 20px}
+table{border-collapse:collapse;width:100%;min-width:600px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:400;color:var(--muted);font-size:13px;padding:6px 10px 6px 0;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}
+.ins{padding-left:18px;margin:8px 0 0}
+.ins li{margin-bottom:8px}
+.field{display:grid;gap:6px;margin:14px 0}
+.field label{font-weight:700}
+.field input,.field select{font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--ink);min-height:50px}
+.check{display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+.check input{width:24px;height:24px;margin-top:2px;accent-color:var(--spark);flex:none}
+.refs{padding-left:18px;font-size:15px}
+.refs li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:9}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
-  <h1>FOCUS GRID</h1>
-  <div id="config">
-    <h2>Configuración del Ejercicio</h2>
-    <label for="gridSize">Tamaño de la cuadrícula:</label>
-    <input type="number" id="gridSize" min="2" max="10" value="6"><br><br>
-    
-    <label for="duration">Duración (segundos):</label>
-    <input type="number" id="duration" min="10" max="300" value="120"><br><br>
-    
-    <label for="targetFrequency">Frecuencia de objetivos (segundos):</label>
-    <input type="number" id="targetFrequency" min="1" max="10" value="3"><br><br>
-    
-    <button onclick="showInstructions()">Iniciar Ejercicio</button>
-  </div>
 
-  <div id="instructions">
-    <h2>Instrucciones</h2>
-    <p>Pulsa cuando se ilumine el cuadrado de verde lo antes posible sin cometer errores.</p>
-    <button onclick="startGame()">Comenzar</button>
+<!-- INICIO -->
+<section id="home" class="screen on"><div class="wrap">
+  <div class="brand">
+    <h1 class="word">focus grid<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="currentColor" opacity=".18"/><rect x="18" y="2" width="12" height="12" rx="3" fill="currentColor" opacity=".18"/><rect x="2" y="18" width="12" height="12" rx="3" fill="currentColor" opacity=".18"/><circle cx="24" cy="24" r="6.5" fill="var(--spark)"/></svg></h1>
+    <p class="tag muted">Entrena la atención para encontrar lo que aparece en cualquier parte de la pantalla.</p>
   </div>
+  <div class="who"><span id="who">Sin código de usuario</span><button id="editWho">Cambiar</button></div>
+  <div class="today"><b id="todayHead">Hoy</b><span id="todayTxt">Aún no has practicado. Una sesión de 10 a 15 minutos es suficiente.</span></div>
+  <p class="ladder-h">Niveles</p>
+  <ol class="ladder" id="ladder"></ol>
+  <div class="stack">
+    <button class="btn primary" id="startBtn">Empezar nivel 1</button>
+    <button class="btn ghost" id="reportBtn" disabled>Terminar y compartir resultados</button>
+  </div>
+  <div class="links">
+    <button id="aboutBtn">Fundamentos</button>
+    <button id="setBtn">Ajustes</button>
+  </div>
+</div></section>
 
-  <div id="game">
-    <h2>Ejercicio de Atención y Concentración</h2>
-    <p>Haz clic en el cuadro verde tan pronto como aparezca.</p>
-    <div id="timer"></div>
-    <div id="grid"></div>
-  </div>
+<!-- INSTRUCCIONES -->
+<section id="intro" class="screen"><div class="wrap">
+  <button class="back" data-go="home">Volver</button>
+  <p class="muted" id="iLevel"></p>
+  <h2 id="iName"></h2>
+  <p id="iInstr" style="font-size:19px"></p>
+  <div class="demo" aria-hidden="true"><div class="board" id="iDemo"></div></div>
+  <div class="legend" id="iLegend"></div>
+  <p class="muted" id="iMeta"></p>
+  <div class="stack"><button class="btn primary" id="goBtn">Empezar bloque</button></div>
+</div></section>
 
-  <div id="fullscreenGame">
-    <div id="fullscreenTimer"></div>
-    <div id="fullscreenGrid"></div>
+<!-- TAREA -->
+<section id="task" class="screen">
+  <div class="tbar"><span id="tLabel"></span><span id="tCount"></span><button id="quitBtn">Salir</button></div>
+  <div id="arena">
+    <div class="board" id="board"></div>
+    <div id="tfb" aria-live="polite"></div>
+    <div class="ready" id="ready"></div>
+    <div class="pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+      <b id="pTitle">En pausa</b>
+      <p id="pTxt">La tarea se ha detenido porque la pantalla se ha interrumpido. Lo hecho hasta ahora se conserva.</p>
+      <button class="btn primary" id="resumeBtn">Continuar</button>
+    </div>
+    <div class="limit"><i id="limitBar"></i></div>
   </div>
+</section>
 
-  <div id="results">
-    <h2>Resultados</h2>
-    <p>Tiempo de reacción promedio: <span id="avgReactionTime"></span> segundos</p>
-    <p>Objetivos acertados: <span id="hitTargets"></span></p>
-    <p>Objetivos perdidos: <span id="missedTargets"></span></p>
-    <button onclick="showHeatmap()">Resultado en mapa de calor</button>
-    <button onclick="showTimeAnalysis()">Resultados por tiempo</button>
-    <button onclick="showTotalResults()">Tabla de resultados totales</button>
-    <button onclick="resetGame()">Volver a jugar</button>
+<!-- RESULTADO -->
+<section id="result" class="screen"><div class="wrap">
+  <p class="muted" id="rLevel"></p>
+  <h2 id="rHead"></h2>
+  <div class="big"><span id="rMed"></span><span class="unit">ms</span></div>
+  <p class="muted small">Tu tiempo de respuesta típico en este bloque (mediana de los aciertos).</p>
+  <p class="msg" id="rMsg"></p>
+  <dl class="stats">
+    <div><dt>Aciertos</dt><dd id="rAcc"></dd></div>
+    <div><dt>Regularidad</dt><dd id="rReg"></dd></div>
+    <div><dt>Ritmo exigido</dt><dd id="rLim"></dd></div>
+  </dl>
+  <h3>Dónde has respondido</h3>
+  <div class="scale"><span>Más rápido</span><i></i><span>Más lento</span></div>
+  <div class="heat" id="rHeat" role="img" aria-label="Mapa de tiempos de respuesta por casilla"></div>
+  <p class="muted small">Cada casilla muestra tu tiempo típico allí. Las casillas con borde no tuvieron objetivo y las ✕ son objetivos que se escaparon.</p>
+  <p class="unlock" id="rUnlock"></p>
+  <div class="stack">
+    <button class="btn primary" id="rNext"></button>
+    <button class="btn ghost" id="rRepeat">Repetir este nivel</button>
   </div>
+  <div class="links"><button data-go="home">Volver al inicio</button></div>
+</div></section>
 
-  <div id="heatmapContainer">
-    <h2>Mapa de Calor de Tiempos de Reacción</h2>
-    <div id="heatmap"></div>
-    <button onclick="hideHeatmap()">Volver a resultados</button>
+<!-- INFORME -->
+<section id="report" class="screen"><div class="wrap">
+  <button class="back" data-go="home">Volver</button>
+  <h2>Resultados de hoy</h2>
+  <p id="repSum"></p>
+  <ul class="ins" id="repIns"></ul>
+  <h3>Mapa de respuestas del día</h3>
+  <div class="scale"><span>Más rápido</span><i></i><span>Más lento</span></div>
+  <div class="heat" id="repHeat" role="img" aria-label="Mapa de tiempos de respuesta por casilla del día"></div>
+  <p class="muted small" id="repHeatNote"></p>
+  <h3>Detalle por bloque</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Hora</th><th>Nivel</th><th>Aciertos</th><th>Mediana</th><th>CV</th><th>Izq./Dcha.</th><th>Asimetría</th><th>Errores</th><th>Fatiga</th></tr></thead>
+    <tbody id="repRows"></tbody>
+  </table></div>
+  <p class="muted small" style="margin-top:10px">Mediana en ms de los aciertos. CV: variabilidad intraindividual (DE/media). Izq./Dcha.: mediana en cada mitad de la cuadrícula (la columna central no cuenta). Asimetría: cuánto más lento es el lado izquierdo que el derecho (positivo) o al revés (negativo). Errores: toques en casillas vacías o en distractores. Fatiga: cambio de la mediana entre la primera y la segunda mitad del bloque.</p>
+  <div class="stack">
+    <button class="btn primary" id="sharePdf">Compartir informe en PDF</button>
+    <a class="btn ghost" id="waLink" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>
+    <a class="btn ghost" id="mailLink">Enviar resumen por email</a>
   </div>
+  <div class="links"><button id="csvBtn">Descargar datos de cada respuesta (CSV)</button></div>
+  <p class="muted small" style="margin-top:12px">El botón de PDF abre el menú de compartir del móvil, desde donde puedes elegir WhatsApp, email u otra app. Si tu navegador no lo permite, el PDF se descarga para adjuntarlo después.</p>
+</div></section>
 
-  <div id="timeAnalysisContainer">
-    <h2>Análisis Temporal de Tiempos de Reacción</h2>
-    <canvas id="timeAnalysisChart"></canvas>
-    <button onclick="hideTimeAnalysis()">Volver a resultados</button>
+<!-- AJUSTES -->
+<section id="settings" class="screen"><div class="wrap">
+  <button class="back" data-go="home">Volver</button>
+  <h2>Ajustes</h2>
+  <div class="field"><label for="sCode">Código de usuario</label>
+    <input id="sCode" maxlength="24" autocomplete="off" placeholder="Por ejemplo, iniciales o número de historia">
+    <span class="muted small">Aparece en el informe. Evita nombres completos para proteger la privacidad.</span></div>
+  <div class="field"><label for="sTrials">Objetivos por bloque</label>
+    <select id="sTrials"><option value="12">12, bloque corto</option><option value="24">24, recomendado</option><option value="36">36, bloque largo</option></select>
+    <span class="muted small">Números pares para que izquierda y derecha reciban los mismos objetivos.</span></div>
+  <label class="check"><input type="checkbox" id="sSound"><span><b>Sonido al acertar</b><br><span class="muted small">Un tono breve confirma cada acierto.</span></span></label>
+  <label class="check"><input type="checkbox" id="sAll"><span><b>Modo profesional</b><br><span class="muted small">Abre todos los niveles sin cumplir el criterio de progresión.</span></span></label>
+  <div class="stack">
+    <button class="btn ghost" id="sResetLim">Reiniciar el ritmo exigido de todos los niveles</button>
+    <button class="btn ghost" id="sWipe">Borrar todos los datos de este dispositivo</button>
   </div>
+  <h3>Añadir a la pantalla de inicio</h3>
+  <p class="small"><b>Recomendado en iPad:</b> ábrela desde la pantalla de inicio. Así se ve a pantalla completa, sin barras de Safari ni avisos de pantalla completa. En iPhone o iPad, abre el enlace en Safari, toca el botón de compartir y elige «Añadir a pantalla de inicio». En Android, abre el menú de Chrome y elige «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
+  <p class="small muted">Funciona en móvil, tablet y ordenador. Para valorar diferencias entre izquierda y derecha, mejor en tablet u ordenador, con la pantalla centrada frente a la persona. Los datos se guardan solo en este dispositivo y navegador.</p>
+</div></section>
 
-  <div id="totalResultsContainer">
-    <h2>Tabla de Resultados Totales</h2>
-    <table id="totalResultsTable">
-      <thead>
-        <tr>
-          <th>Tiempo (s)</th>
-          <th>Tiempo de Reacción (s)</th>
-          <th>Posición X</th>
-          <th>Posición Y</th>
-        </tr>
-      </thead>
-      <tbody id="totalResultsBody">
-      </tbody>
-    </table>
-    <button onclick="hideTotalResults()">Volver a resultados</button>
-  </div>
+<!-- FUNDAMENTOS -->
+<section id="about" class="screen"><div class="wrap">
+  <button class="back" data-go="home">Volver</button>
+  <h2>Fundamentos</h2>
+  <p>Focus Grid entrena la atención visoespacial: detectar un estímulo que aparece en un lugar impredecible, orientar la atención hacia él y responder. Además de la velocidad, registra <b>dónde</b> se responde peor, algo útil cuando hay un sesgo atencional hacia un lado del espacio, como en la heminegligencia, y para observar la caída de la vigilancia a lo largo del bloque.</p>
+  <h3>Cómo está organizada</h3>
+  <p>Los niveles amplían el espacio que hay que explorar (de 3×3 a 6×6 casillas) y, en el último, añaden distractores que no hay que tocar, lo que suma atención selectiva e inhibición. Se avanza al siguiente nivel con al menos un 85 % de aciertos.</p>
+  <h3>Reparto de los objetivos</h3>
+  <p>Los objetivos se reparten por igual entre la mitad izquierda y la derecha, y se recorren todas las casillas antes de repetir. Así las comparaciones entre zonas no dependen del azar.</p>
+  <h3>Dificultad adaptativa</h3>
+  <p>El tiempo que el objetivo permanece visible se ajusta con una escalera: tras tres aciertos seguidos se reduce un 8 % y tras un objetivo perdido aumenta un 12 %. El intervalo entre objetivos varía al azar para que no se pueda anticipar.</p>
+  <h3>Interrupciones</h3>
+  <p>Si la pantalla se interrumpe (un aviso del sistema, una notificación, cambiar de app o girar el dispositivo), la tarea se detiene sin perder lo hecho. El objetivo que estaba en pantalla no cuenta como fallo y se vuelve a presentar al continuar. Las pausas quedan anotadas en el informe.</p>
+  <h3>Retroalimentación</h3>
+  <p>Al usuario se le compara solo con su propio rendimiento previo. Al profesional se le ofrecen mediana, variabilidad intraindividual, omisiones y errores por tipo, mapa de tiempos por casilla, comparación izquierda-derecha y arriba-abajo, índice de fatiga intrabloque y los datos de cada respuesta en CSV.</p>
+  <h3>Referencias</h3>
+  <ol class="refs">
+    <li>Posner MI, Petersen SE. The attention system of the human brain. Annu Rev Neurosci. 1990;13:25-42.</li>
+    <li>Corbetta M, Shulman GL. Control of goal-directed and stimulus-driven attention in the brain. Nat Rev Neurosci. 2002;3:201-15.</li>
+    <li>Azouvi P, et al. Sensitivity of clinical and behavioural tests of spatial neglect after right hemisphere stroke. J Neurol Neurosurg Psychiatry. 2002;73:160-6.</li>
+    <li>Rorden C, Karnath HO. A simple measure of neglect severity. Neuropsychologia. 2010;48:2758-63.</li>
+    <li>Warm JS, Parasuraman R, Matthews G. Vigilance requires hard mental work and is stressful. Hum Factors. 2008;50:433-41.</li>
+    <li>Sohlberg MM, Mateer CA. Effectiveness of an attention-training program. J Clin Exp Neuropsychol. 1987;9:117-30.</li>
+    <li>Levitt H. Transformed up-down methods in psychoacoustics. J Acoust Soc Am. 1971;49:467-77.</li>
+    <li>Stuss DT, et al. Staying on the job: the frontal lobes control individual performance variability. Brain. 2003;126:2363-80.</li>
+  </ol>
+  <p class="muted small">Focus Grid es una herramienta de entrenamiento. Sus métricas son intraindividuales y no sustituyen una evaluación neuropsicológica con baremos normativos.</p>
+</div></section>
 
-  <div id="footer" onclick="window.open('https://www.josemariatorralba.com', '_blank')">
-    <p class="brand">NeuroLab</p>
-    <p>José M Torralba</p>
-    <p>jomatorralba@gmail.com</p>
-  </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-let gridSize, duration, targetFrequency;
-let grid, timer, targetInterval;
-let reactionTimes = [];
-let hitTargets = 0;
-let missedTargets = 0;
-let currentTarget = null;
-let cellReactionTimes = [];
-let timeStampedReactions = [];
-let startTime;
+(function(){
+'use strict';
+var $ = function(s){ return document.querySelector(s); };
+var KEY = 'focusgrid.v2';
 
-const successSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMfC4GJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGJ0fPTgjMGHm7A7+OZSA0PVK/n77BdGAg+ltryxnMpBSl+zPLaizsIGGS57OihUBELTKXh8bllHgU2jdXzzn8yBiF6yu/glEILElyx6OyrWBUIQ5zd8sFuJAUuhM/z1YU2Bhxqvu7mnEoODlGt5O+zYBoGPJPY88p2KwUme8rx3I4+CRZiturqpVITC0mi4PK8aB8GM4nU8tGDNQYfdsnu4pdFDBFYr+ftrVoXCECa3PLEcSYELIHO8diJOQcZaLvt559NEAxPqOPwtmMcBjiP1/PMfS8GI3fH8N2RQAoUXrTp66hVFApGnt/yvmwhBTCJ0fPTgjQGHW/A7eSaRw0PVK/n77BdGAg+ltrzxnUoBSh+zPPaizsIGGS56+mjTxELTKXh8bllHgU1jdT0z38zBSJ6yu/glEILElyx6OyrWRQIRJve8sFuJAUug8/z1oU2Bhxqvu7mnEoPDVKt5O+zYRsGPJPY88p3KgUme8rx3I4+CRVht+rqpVMSC0mh4PK8aiAFM4nT89GENQYed8nu4pZFDBFYr+ftrVwWCECZ3fLEcSYGK4DN8tiIOQcZZ7zs56BODwxPpuPxtmQcBjiP1/PMfS8FI3fH8N+RQAoUXrTp66hWEwlGnt/yv2wiBDCJ0fPTgzQGHm/A7eSaSQ0PVKzn77BeGQc9ltvyxnUoBSh9y/Paiz0HF2W56+mjUREKTKPi8blnHgU1jdTy0IEzBSF5ye/glUMLElux6eyrWRUIRJzd8sFtJAYtg9Dz1oU2Bhxqvu3mnUoPDlKs5e+zYRsGOpPZ88p3KgUmecnw3Y8+ChVhtuvqpVMSC0mh4PG9aiAFM4nT89GENgUed8773JdGChFYr+ftrVwXB0CZ3PLEcicFKoDN8tiIOQcZZ7vs56BODwxPpuPxtmQdBTiP1/PMfTAGI3bH8d+RQQkUXrPq66hWEwlGnt/yv2wiBDCH0fTTgzQGHm/A7eSaSQ0PVK3n77BeGQc9ltrzyHQpBSh9y/PajD0HF2S46+mjUREKTKPi8blnHwU1jdTy0IEzBSJ5ye/glUQLElux5+2sWBUIRJvc88FtJAUtg9Dz1oY2Bxtpve3mnUwODlGr5e+zYhsFOpLZ88p3LAQmecrw3Y8+ChVgtuvqpVQSCkig4PG9ayAFMojT89GENgUed8nu4pdHChBYrufur1sYB0CY3fLFcicFKn/M89qLOggZZrvs56BOEAxOpePxtmQdBTeP1/PMfjAGI3bH79+RQQsUXbPq66lXEglEnynrvWwhBTCH0fTThDUGHW686+abSQ0PU63l77BeGQc9lNryxnUqBSZ9yfPajD8GF2S46+mkUhEKS6Li8bpoHwU1i9Ty0II0BSF4ye/glkMMEVmw6OysWRYIQprd88JuJQUsgtDy1oY3Bhtpve3mnk0ODlCq5O+1YRwFOpDY88t4LAQleMnw3pA/ChVftuvqpVQSCkig4PG9bCEEMYjS89KFNgUedsjt45lHChBXrufsrl0YBz+Y3PLGcigEKX3L8tuNOwgYZLrr6aRTEQpLouLxumkfBTWL1PLQgjUFIXjJ7uCWQw0RWbDo7KxaFghCmtvzwm8mBSuC0PLXhzgFG2m87OeeTg8OUKrk77ViHAU6kNjzynksBSV4yfDekEAKFF+26uqlVRIJSKDf8b5sIQQxiNH01IU3BR13x+3kmUgLEFet5+ywXhkHP5Xb88l1KAQofcvy2449BxZiuOnqplQSCkme4PK+ax8GMoXU89OENQUgdcjv4ZhFDBBVr+ftsF4ZBz2V2/PJdSkEJ3zK8tuOPQcWYrjp6qZVEglJnt/yv2wiBDGG0fTUhjcFHXbH7eSaSQsQVqzn7bFfGgY9lNrzyXYpBCd7yvLckD0HFmG46eqnVhIJSJ3f8cBtIwMwhczz');
+var LEVELS = [
+  {id:1,size:3,dist:0,name:'Cuadrícula 3×3',short:'3×3',limit0:2000,floor:500},
+  {id:2,size:4,dist:0,name:'Cuadrícula 4×4',short:'4×4',limit0:2200,floor:600},
+  {id:3,size:5,dist:0,name:'Cuadrícula 5×5',short:'5×5',limit0:2500,floor:700},
+  {id:4,size:6,dist:0,name:'Cuadrícula 6×6',short:'6×6',limit0:2800,floor:800},
+  {id:5,size:6,dist:2,name:'6×6 con distractores',short:'6×6+D',limit0:3000,floor:900}
+];
+var NL = LEVELS.length;
 
-function showInstructions() {
-  document.getElementById('config').style.display = 'none';
-  document.getElementById('instructions').style.display = 'block';
+/* ---------- almacenamiento ---------- */
+function fresh(){ return {code:'',trials:24,unlocked:1,unlockAll:false,sound:false,limits:{},blocks:[],sel:1}; }
+function load(){
+  var d = null, base = fresh();
+  try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){}
+  if (d && typeof d === 'object') { for (var k in d) base[k] = d[k]; }
+  return base;
 }
+var S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('No se han podido guardar los datos en este navegador.'); } }
 
-function startGame() {
-  gridSize = parseInt(document.getElementById('gridSize').value);
-  duration = parseInt(document.getElementById('duration').value);
-  targetFrequency = parseInt(document.getElementById('targetFrequency').value);
-
-  document.getElementById('instructions').style.display = 'none';
-  document.getElementById('fullscreenGame').style.display = 'block';
-
-  createFullscreenGrid();
-  startTimer();
-  targetInterval = setInterval(showTarget, targetFrequency * 1000);
-
-  cellReactionTimes = Array(gridSize * gridSize).fill().map(() => []);
-  timeStampedReactions = [];
-
-  startTime = Date.now();
-
-  // Entrar en pantalla completa
-  const elem = document.documentElement;
-  if (elem.requestFullscreen) {
-    elem.requestFullscreen();
-  } else if (elem.mozRequestFullScreen) { /* Firefox */
-    elem.mozRequestFullScreen();
-  } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
-    elem.webkitRequestFullscreen();
-  } else if (elem.msRequestFullscreen) { /* IE/Edge */
-    elem.msRequestFullscreen();
-  }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function today(){ var d = new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function fmtDate(iso){ var p = iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function fmtTime(ts){ var d = new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function maxLevel(){ return S.unlockAll ? NL : S.unlocked; }
+function median(a){ if (!a.length) return null; var s = a.slice().sort(function(x,y){return x-y;}); var m = Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function mean(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pct(x){ return Math.round(x*100)+' %'; }
+function sgnPct(x){ return (x>0?'+':'')+Math.round(x*100)+' %'; }
+function bestMed(level){
+  var b = S.blocks.filter(function(x){ return x.level===level && x.med && x.acc>=0.7; });
+  return b.length ? Math.min.apply(null, b.map(function(x){return x.med;})) : null;
 }
+var toastT;
+function toast(t){ var el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove('on');},2600); }
 
-function createFullscreenGrid() {
-  grid = document.getElementById('fullscreenGrid');
-  grid.style.display = 'grid';
-  grid.style.gridTemplateColumns = `repeat(${gridSize}, auto)`;
-  grid.innerHTML = '';
-
-  for (let i = 0; i < gridSize * gridSize; i++) {
-    let cell = document.createElement('div');
-    cell.className = 'cell';
-    cell.onclick = () => cellClick(i);
-    grid.appendChild(cell);
-  }
-  adjustFullscreenCellSize();
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('on', s.id===id); });
+  document.body.classList.toggle('tasking', id==='task');
+  window.scrollTo(0,0);
 }
-
-function startTimer() {
-  let timeLeft = duration;
-  timer = setInterval(() => {
-    document.getElementById('fullscreenTimer').textContent = `${timeLeft}`;
-    if (timeLeft <= 0) {
-      endGame();
-    }
-    timeLeft--;
-  }, 1000);
-}
-
-function showTarget() {
-  if (currentTarget !== null) {
-    missedTargets++;
-    grid.children[currentTarget.index].classList.remove('target');
-  }
-  let newTargetIndex;
-  do {
-    newTargetIndex = Math.floor(Math.random() * (gridSize * gridSize));
-  } while (newTargetIndex === currentTarget?.index);
-  
-  grid.children[newTargetIndex].classList.add('target');
-  currentTarget = {
-    index: newTargetIndex,
-    time: Date.now()
-  };
-}
-
-function cellClick(index) {
-  if (currentTarget && index === currentTarget.index) {
-    let reactionTime = (Date.now() - currentTarget.time) / 1000;
-    reactionTimes.push(reactionTime);
-    cellReactionTimes[index].push(reactionTime);
-    timeStampedReactions.push({
-      time: (Date.now() - startTime) / 1000,
-      reactionTime: reactionTime,
-      x: index % gridSize,
-      y: Math.floor(index / gridSize)
-    });
-    hitTargets++;
-    grid.children[index].classList.remove('target');
-    currentTarget = null;
-    successSound.play();
-  }
-}
-
-function endGame() {
-  clearInterval(timer);
-  clearInterval(targetInterval);
-  document.getElementById('fullscreenGame').style.display = 'none';
-  document.getElementById('results').style.display = 'block';
-
-  let avgReactionTime = reactionTimes.length > 0 ? reactionTimes.reduce((a, b) => a + b) / reactionTimes.length : 0;
-  document.getElementById('avgReactionTime').textContent = avgReactionTime.toFixed(2);
-  document.getElementById('hitTargets').textContent = hitTargets;
-  document.getElementById('missedTargets').textContent = missedTargets;
-
-  // Salir de pantalla completa
-  if (document.exitFullscreen) {
-    document.exitFullscreen();
-  } else if (document.mozCancelFullScreen) { /* Firefox */
-    document.mozCancelFullScreen();
-  } else if (document.webkitExitFullscreen) { /* Chrome, Safari and Opera */
-    document.webkitExitFullscreen();
-  } else if (document.msExitFullscreen) { /* IE/Edge */
-    document.msExitFullscreen();
-  }
-}
-
-function showHeatmap() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('heatmapContainer').style.display = 'block';
-  createHeatmap();
-}
-
-function hideHeatmap() {
-  document.getElementById('heatmapContainer').style.display = 'none';
-  document.getElementById('results').style.display = 'block';
-}
-
-function createHeatmap() {
-  const heatmap = document.getElementById('heatmap');
-  heatmap.style.gridTemplateColumns = `repeat(${gridSize}, auto)`;
-  heatmap.innerHTML = '';
-
-  const avgReactionTimes = cellReactionTimes.map(times => 
-    times.length > 0 ? times.reduce((a, b) => a + b) / times.length : 0
-  );
-
-  const minTime = Math.min(...avgReactionTimes.filter(t => t > 0));
-  const maxTime = Math.max(...avgReactionTimes);
-
-  for (let i = 0; i < gridSize * gridSize; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'heatmap-cell';
-    
-    if (avgReactionTimes[i] > 0) {
-      const normalizedTime = (avgReactionTimes[i] - minTime) / (maxTime - minTime);
-      const hue = (1 - normalizedTime) * 120; // 120 for green, 0 for red
-      cell.style.backgroundColor = `hsl(${hue}, 100%, 50%)`;
-      
-      const timeSpan = document.createElement('span');
-      timeSpan.className = 'heatmap-time';
-      timeSpan.textContent = avgReactionTimes[i].toFixed(2) + 's';
-      cell.appendChild(timeSpan);
-    } else {
-      cell.style.backgroundColor = '#ddd';
-      cell.textContent = 'N/A';
-    }
-
-    heatmap.appendChild(cell);
-  }
-  adjustCellSize();
-}
-
-function showTimeAnalysis() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('timeAnalysisContainer').style.display = 'block';
-  createTimeAnalysisChart();
-}
-
-function hideTimeAnalysis() {
-  document.getElementById('timeAnalysisContainer').style.display = 'none';
-  document.getElementById('results').style.display = 'block';
-}
-
-function createTimeAnalysisChart() {
-  const ctx = document.getElementById('timeAnalysisChart').getContext('2d');
-  
-  // Group reactions by 10-second intervals
-  const intervalData = {};
-  for (let i = 0; i < duration; i += 10) {
-    intervalData[i] = [];
-  }
-
-  timeStampedReactions.forEach(reaction => {
-    const interval = Math.floor(reaction.time / 10) * 10;
-    if (intervalData[interval]) {
-      intervalData[interval].push(reaction.reactionTime);
-    }
-  });
-
-  const labels = Object.keys(intervalData);
-  const data = labels.map(interval => {
-    const reactions = intervalData[interval];
-    return reactions.length > 0 ? reactions.reduce((a, b) => a + b) / reactions.length : null;
-  });
-
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: labels.map(l => `${l}-${parseInt(l) + 10}s`),
-      datasets: [{
-        label: 'Tiempo de reacción promedio',
-        data: data,
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-        tension: 0.1,
-        fill: true
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          position: 'top',
-        },
-        title: {
-          display: true,
-          text: 'Análisis de Tiempo de Reacción'
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          title: {
-            display: true,
-            text: 'Tiempo de reacción (segundos)'
-          }
-        },
-        x: {
-          title: {
-            display: true,
-            text: 'Intervalo de tiempo (segundos)'
-          }
-        }
-      }
-    }
-  });
-}
-
-function showTotalResults() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('totalResultsContainer').style.display = 'block';
-  const tbody = document.getElementById('totalResultsBody');
-  tbody.innerHTML = '';
-  timeStampedReactions.forEach(reaction => {
-    const row = tbody.insertRow();
-    row.insertCell(0).textContent = reaction.time.toFixed(2);
-    row.insertCell(1).textContent = reaction.reactionTime.toFixed(2);
-    row.insertCell(2).textContent = reaction.x;
-    row.insertCell(3).textContent = reaction.y;
-  });
-}
-
-function hideTotalResults() {
-  document.getElementById('totalResultsContainer').style.display = 'none';
-  document.getElementById('results').style.display = 'block';
-}
-
-function resetGame() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('heatmapContainer').style.display = 'none';
-  document.getElementById('timeAnalysisContainer').style.display = 'none';
-  document.getElementById('totalResultsContainer').style.display = 'none';
-  document.getElementById('config').style.display = 'block';
-  reactionTimes = [];
-  hitTargets = 0;
-  missedTargets = 0;
-  currentTarget = null;
-  cellReactionTimes = [];
-  timeStampedReactions = [];
-}
-
-function adjustCellSize() {
-  const screenWidth = window.innerWidth;
-  const screenHeight = window.innerHeight;
-  const minDimension = Math.min(screenWidth, screenHeight);
-  const maxCellSize = Math.floor((minDimension * 0.8) / gridSize);
-  
-  const cells = document.querySelectorAll('.cell, .heatmap-cell');
-  cells.forEach(cell => {
-    cell.style.width = `${maxCellSize}px`;
-    cell.style.height = `${maxCellSize}px`;
-  });
-}
-
-function adjustFullscreenCellSize() {
-  const screenWidth = window.innerWidth;
-  const screenHeight = window.innerHeight;
-  const minDimension = Math.min(screenWidth, screenHeight);
-  const maxCellSize = Math.floor((minDimension * 0.8) / gridSize);
-  
-  const cells = document.querySelectorAll('#fullscreenGrid .cell');
-  cells.forEach(cell => {
-    cell.style.width = `${maxCellSize}px`;
-    cell.style.height = `${maxCellSize}px`;
-  });
-
-  const gridWidth = maxCellSize * gridSize;
-  const gridHeight = maxCellSize * gridSize;
-  document.getElementById('fullscreenGrid').style.width = `${gridWidth}px`;
-  document.getElementById('fullscreenGrid').style.height = `${gridHeight}px`;
-}
-
-window.addEventListener('resize', () => {
-  adjustCellSize();
-  adjustFullscreenCellSize();
+document.addEventListener('click', function(e){
+  var g = e.target.closest('[data-go]');
+  if (g){ var to=g.getAttribute('data-go'); if (to==='home') renderHome(); show(to); }
 });
 
+/* ---------- geometría ---------- */
+function side(col, size){ var mid = (size-1)/2; return col<mid ? 'L' : col>mid ? 'R' : 'C'; }
+function vside(row, size){ var mid = (size-1)/2; return row<mid ? 'T' : row>mid ? 'B' : 'C'; }
+
+/* Secuencia equilibrada: igual número de objetivos a izquierda y derecha, recorriendo todas
+   las casillas de cada lado antes de repetir. Las de la columna central se intercalan en su proporción. */
+function makeSequence(size, n){
+  var L=[],R=[],C=[];
+  for (var i=0;i<size*size;i++){ var s = side(i%size, size); (s==='L'?L:s==='R'?R:C).push(i); }
+  var bags = {L:[],R:[],C:[]};
+  function take(k){ if (!bags[k].length) bags[k] = shuffle((k==='L'?L:k==='R'?R:C).slice()); return bags[k].pop(); }
+  var nC = C.length ? Math.round(n*C.length/(size*size)) : 0;
+  var nLR = n - nC; if (nLR%2) { nLR--; nC++; }
+  var kinds = [];
+  for (var a=0;a<nLR/2;a++){ kinds.push('L','R'); }
+  for (var c=0;c<nC;c++) kinds.push('C');
+  shuffle(kinds);
+  var seq = [], prev = -1;
+  kinds.forEach(function(k){
+    var cell = take(k), guard = 0;
+    while (cell===prev && guard++<5){ bags[k].unshift(cell); cell = take(k); }
+    seq.push(cell); prev = cell;
+  });
+  return seq;
+}
+
+/* ---------- inicio ---------- */
+function renderHome(){
+  $('#who').textContent = S.code ? 'Usuario: '+S.code : 'Sin código de usuario';
+  var tb = todayBlocks();
+  if (!tb.length){
+    $('#todayHead').textContent = 'Hoy';
+    $('#todayTxt').textContent = 'Aún no has practicado. Una sesión de 10 a 15 minutos es suficiente.';
+  } else {
+    $('#todayHead').textContent = tb.length+(tb.length===1?' bloque':' bloques')+' en '+sessionMinutes(tb)+' min';
+    var recs = tb.filter(function(b){ return b.rec; }).length;
+    $('#todayTxt').textContent = recs ? (recs===1?'Hoy has batido un récord personal.':'Hoy has batido '+recs+' récords personales.') : 'Buen trabajo. La práctica regular es lo que más cuenta.';
+  }
+  if (S.sel > maxLevel()) S.sel = maxLevel();
+  var ol = $('#ladder'); ol.innerHTML = '';
+  LEVELS.forEach(function(L){
+    var open = L.id <= maxLevel(), best = bestMed(L.id);
+    var li = document.createElement('li');
+    li.className = 'lv'+(open?'':' locked')+(S.sel===L.id?' sel':'');
+    var sub = open ? (best ? 'Mejor marca: '+best+' ms' : 'Sin marca todavía') : 'Se abre con un 85 % de aciertos en el nivel '+(L.id-1);
+    li.innerHTML = '<button '+(open?'':'disabled ')+'data-l="'+L.id+'" aria-pressed="'+(S.sel===L.id)+'"><span class="n">'+L.id+'</span><span class="nm"><b>'+L.name+'</b><small>'+sub+'</small></span></button>';
+    ol.appendChild(li);
+  });
+  $('#startBtn').textContent = 'Empezar nivel '+S.sel;
+  $('#reportBtn').disabled = !tb.length;
+}
+$('#ladder').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-l]'); if (!b || b.disabled) return;
+  S.sel = +b.getAttribute('data-l'); save(); renderHome();
+});
+$('#startBtn').addEventListener('click', function(){ renderIntro(S.sel); });
+$('#reportBtn').addEventListener('click', function(){ renderReport(); show('report'); });
+$('#aboutBtn').addEventListener('click', function(){ show('about'); });
+$('#setBtn').addEventListener('click', function(){ renderSettings(); show('settings'); });
+$('#editWho').addEventListener('click', function(){ renderSettings(); show('settings'); setTimeout(function(){ $('#sCode').focus(); }, 50); });
+
+/* ---------- instrucciones ---------- */
+function fillBoard(el, size){
+  el.style.gridTemplateColumns = 'repeat('+size+',1fr)';
+  var h = ''; for (var i=0;i<size*size;i++) h += '<button class="cell" data-c="'+i+'" tabindex="-1" aria-hidden="true"><i></i></button>';
+  el.innerHTML = h;
+}
+function renderIntro(level){
+  var L = LEVELS[level-1];
+  $('#iLevel').textContent = 'Nivel '+level+' de '+NL;
+  $('#iName').textContent = L.name;
+  $('#iInstr').textContent = L.dist ? 'Toca el círculo en cuanto aparezca. No toques los cuadrados vacíos: son distractores.' : 'Toca el círculo en cuanto aparezca, esté donde esté.';
+  var demo = $('#iDemo'); fillBoard(demo, Math.min(L.size, 4));
+  var cells = demo.children; cells[Math.min(L.size,4)+ (L.size>3?2:1)].classList.add('t');
+  if (L.dist){ cells[0].classList.add('d'); cells[cells.length-2].classList.add('d'); }
+  $('#iLegend').innerHTML = '<span><i class="dot"></i>Objetivo: tócalo</span>'+(L.dist?'<span><i class="sq"></i>Distractor: no lo toques</span>':'');
+  var secs = Math.round(S.trials*(L.limit0*0.55+1000)/1000/60*10)/10;
+  var mins = Math.max(1,Math.round(secs));
+  $('#iMeta').textContent = S.trials+' objetivos, '+(mins===1?'alrededor de un minuto':'unos '+mins+' minutos')+'. Mira toda la pantalla, también los bordes.';
+  show('intro');
+}
+$('#goBtn').addEventListener('click', function(){ startBlock(S.sel); });
+
+/* ---------- sonido ---------- */
+var actx = null;
+function beep(){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(actx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.12); o.stop(actx.currentTime+0.13);
+  } catch(e){}
+}
+
+/* ---------- motor de bloques ---------- */
+var B = null, timers = [];
+var arena = $('#arena'), board = $('#board'), bar = $('#limitBar'), fb = $('#tfb'), ready = $('#ready');
+function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+function sizeBoard(){
+  if (!B) return;
+  var r = arena.getBoundingClientRect();
+  var s = Math.floor(Math.min(r.width, r.height) - 48);
+  var gap = B.L.size>=6 ? 6 : 8;
+  board.style.setProperty('--side', Math.max(160, s)+'px');
+  board.style.setProperty('--gap', gap+'px');
+  board.style.setProperty('--rad', (B.L.size>=6?10:14)+'px');
+}
+window.addEventListener('resize', sizeBoard);
+
+function startBlock(level){
+  var L = LEVELS[level-1], n = S.trials;
+  B = {level:level, L:L, n:n, i:0, seq:makeSequence(L.size, n), limit:S.limits[level]||L.limit0, streak:0,
+       trials:[], stray:0, t0:performance.now(), phase:'wait', cur:null, dis:[], pauses:[], afterPause:false, pausedAt:null, pausedMs:0};
+  $('#pause').classList.remove('on');
+  $('#tLabel').textContent = 'Nivel '+level;
+  $('#tCount').textContent = '0 de '+n;
+  $('#quitBtn').textContent = 'Salir';
+  fb.textContent = ''; fb.className = ''; arena.className = '';
+  fillBoard(board, L.size);
+  show('task');
+  lastOrient = orient();
+  sizeBoard();
+  ready.textContent = 'Preparado';
+  later(function(){ ready.textContent = ''; later(nextTrial, 500); }, 1200);
+}
+
+function setBar(ms){
+  bar.style.transition = 'none'; bar.style.width = '100%'; bar.style.opacity = ms ? '.85' : '0';
+  void bar.offsetWidth;
+  if (ms){ bar.style.transition = 'width '+ms+'ms linear'; bar.style.width = '0%'; }
+}
+function clearCells(){ Array.prototype.forEach.call(board.children, function(c){ c.className = 'cell'; }); }
+
+function nextTrial(){
+  if (!B) return;
+  if (B.i >= B.n) return finishBlock();
+  clearCells(); arena.className = '';
+  B.phase = 'wait'; B.cur = null; B.dis = [];
+  later(presentTarget, 700 + Math.random()*900);
+}
+
+function presentTarget(){
+  if (!B) return;
+  var cell = B.seq[B.i], size = B.L.size;
+  var dis = [];
+  if (B.L.dist){
+    var pool = []; for (var k=0;k<size*size;k++) if (k!==cell) pool.push(k);
+    dis = shuffle(pool).slice(0, B.L.dist);
+  }
+  B.cur = {cell:cell, x:cell%size, y:Math.floor(cell/size), wrong:0, dtap:0};
+  B.dis = dis;
+  dis.forEach(function(d){ board.children[d].classList.add('d'); });
+  board.children[cell].classList.add('t');
+  $('#tCount').textContent = (B.i+1)+' de '+B.n;
+  fb.textContent = ''; fb.className = '';
+  requestAnimationFrame(function(){
+    if (!B || !B.cur) return;
+    B.onset = performance.now();
+    B.phase = 'stim';
+    setBar(B.limit);
+    B.to = later(function(){ resolveTrial(false); }, B.limit);
+  });
+}
+
+function adapt(ok){
+  var L = B.L;
+  if (ok){ B.streak++; if (B.streak>=3){ B.limit = Math.max(L.floor, B.limit*0.92); B.streak = 0; } }
+  else { B.streak = 0; B.limit = Math.min(L.limit0*1.5, B.limit*1.12); }
+}
+
+function resolveTrial(ok){
+  if (!B || B.phase!=='stim') return;
+  B.phase = 'fb'; clearTimeout(B.to);
+  var rt = ok ? performance.now() - B.onset : null, c = B.cur;
+  B.trials.push({cell:c.cell, x:c.x, y:c.y, side:side(c.x,B.L.size), vside:vside(c.y,B.L.size),
+    type: ok?'o':'m', rt: rt!=null ? Math.round(rt) : null, wrong:c.wrong, dtap:c.dtap, limit:Math.round(B.limit),
+    t: Math.round(performance.now()-B.t0-B.pausedMs), postPause: B.afterPause});
+  B.afterPause = false;
+  adapt(ok);
+  setBar(0);
+  var el = board.children[c.cell];
+  el.classList.remove('t');
+  B.dis.forEach(function(d){ board.children[d].classList.remove('d'); });
+  if (ok){ el.classList.add('hit'); arena.className = 'ok'; fb.className = 'ok'; fb.textContent = Math.round(rt)+' ms'; beep(); }
+  else { el.classList.add('miss'); arena.className = 'err'; fb.className = 'err'; fb.textContent = 'Se ha escapado'; }
+  B.i++;
+  later(nextTrial, ok ? 350 : 900);
+}
+
+board.addEventListener('pointerdown', function(e){
+  if (!B) return;
+  var c = e.target.closest('.cell'); if (!c) return;
+  e.preventDefault();
+  var idx = +c.getAttribute('data-c');
+  if (B.phase==='stim'){
+    if (idx===B.cur.cell) return resolveTrial(true);
+    if (B.dis.indexOf(idx)>=0) B.cur.dtap++; else B.cur.wrong++;
+    c.animate && c.animate([{background:'#5A2A2A'},{background:''}],{duration:220});
+  } else if (B.phase==='wait'){
+    B.stray++;
+  }
+});
+
+var quitArm = false;
+$('#quitBtn').addEventListener('click', function(){
+  if (!quitArm){ quitArm = true; this.textContent = '¿Salir? Toca otra vez'; var self=this; setTimeout(function(){ quitArm=false; if (B) self.textContent='Salir'; }, 2500); return; }
+  quitArm = false; abortBlock('Bloque cancelado. No se ha guardado.');
+});
+function abortBlock(msg){
+  clearTimers(); B = null; setBar(0); renderHome(); show('home'); if (msg) toast(msg);
+}
+/* ---------- interrupciones (avisos del iPad, notificaciones, cambiar de app, girar la pantalla) ----------
+   No se pierde el bloque: se detiene, el objetivo que estaba en pantalla se anula (no cuenta como omisión)
+   y al continuar se vuelve a presentar. Cada pausa queda registrada. */
+function pauseBlock(reason){
+  if (!B || B.phase==='paused' || B.phase==='done') return;
+  var was = B.phase;
+  clearTimers(); setBar(0);
+  if (was==='stim' || was==='wait'){
+    clearCells();
+  }
+  B.phase = 'paused'; B.pausedAt = performance.now();
+  B.pauses.push({at:B.i, reason:reason, during: was==='stim' ? 'objetivo' : 'espera'});
+  fb.textContent = ''; fb.className = ''; arena.className = ''; ready.textContent = '';
+  $('#pTxt').textContent = reason==='giro' ? 'Has girado la pantalla. Colócala como estaba y pulsa Continuar.' :
+    'La tarea se ha detenido porque la pantalla se ha interrumpido. Lo hecho hasta ahora se conserva.';
+  $('#pause').classList.add('on');
+}
+function resumeBlock(){
+  if (!B || B.phase!=='paused') return;
+  B.pausedMs += performance.now() - B.pausedAt;
+  $('#pause').classList.remove('on');
+  sizeBoard();
+  B.phase = 'wait'; B.afterPause = true;
+  ready.textContent = 'Preparado';
+  later(function(){ ready.textContent = ''; later(nextTrial, 400); }, 1000);
+}
+$('#resumeBtn').addEventListener('click', resumeBlock);
+document.addEventListener('visibilitychange', function(){ if (document.hidden) pauseBlock('oculta'); });
+window.addEventListener('blur', function(){ pauseBlock('foco'); });
+window.addEventListener('pagehide', function(){ pauseBlock('oculta'); });
+document.addEventListener('fullscreenchange', function(){ pauseBlock('pantalla completa'); });
+document.addEventListener('webkitfullscreenchange', function(){ pauseBlock('pantalla completa'); });
+var lastOrient = null;
+function orient(){ return innerWidth > innerHeight ? 'h' : 'v'; }
+window.addEventListener('resize', function(){
+  if (!B){ lastOrient = orient(); return; }
+  if (lastOrient && orient()!==lastOrient) pauseBlock('giro');
+  lastOrient = orient();
+});
+
+/* ---------- métricas ---------- */
+function rtsOf(tr, f){ return tr.filter(function(t){ return t.type==='o' && (!f || f(t)); }).map(function(t){ return t.rt; }); }
+function asym(a, b){ return (a!=null && b!=null) ? +((a-b)/((a+b)/2)).toFixed(3) : null; }
+function computeMetrics(tr, dur, stray){
+  var r = rtsOf(tr), n = tr.length, c = r.length, acc = n ? c/n : 0;
+  var med = median(r), mn = c ? mean(r) : null;
+  var sd = c>1 ? Math.sqrt(r.reduce(function(a,b){return a+(b-mn)*(b-mn);},0)/(c-1)) : null;
+  var cv = sd!=null ? sd/mn : null;
+  var half = Math.floor(n/2);
+  var m1 = median(rtsOf(tr.slice(0,half))), m2 = median(rtsOf(tr.slice(half)));
+  var r1n = rtsOf(tr.slice(0,half)).length, r2n = rtsOf(tr.slice(half)).length;
+  var fat = (r1n>=3 && r2n>=3) ? (m2-m1)/m1 : null;
+  function cnt(f){ return tr.filter(f).length; }
+  var medL = median(rtsOf(tr,function(t){return t.side==='L';})), medR = median(rtsOf(tr,function(t){return t.side==='R';}));
+  var medT = median(rtsOf(tr,function(t){return t.vside==='T';})), medB = median(rtsOf(tr,function(t){return t.vside==='B';}));
+  var nL = cnt(function(t){return t.side==='L';}), nR = cnt(function(t){return t.side==='R';});
+  var omL = cnt(function(t){return t.side==='L' && t.type==='m';}), omR = cnt(function(t){return t.side==='R' && t.type==='m';});
+  var wrong = tr.reduce(function(a,t){return a+t.wrong;},0), dtap = tr.reduce(function(a,t){return a+t.dtap;},0);
+  return {
+    acc:acc, c:c,
+    med: med!=null ? Math.round(med) : null,
+    mean: mn!=null ? Math.round(mn) : null,
+    sd: sd!=null ? Math.round(sd) : null,
+    cv: cv!=null ? +cv.toFixed(3) : null,
+    om: n-c, wrong:wrong, dtap:dtap, stray:stray,
+    ies: (mn!=null && acc) ? Math.round(mn/acc) : null,
+    fat: fat!=null ? +fat.toFixed(3) : null,
+    medL: medL!=null?Math.round(medL):null, medR: medR!=null?Math.round(medR):null,
+    medT: medT!=null?Math.round(medT):null, medB: medB!=null?Math.round(medB):null,
+    nL:nL, nR:nR, omL:omL, omR:omR,
+    asymLR: asym(medL, medR), asymTB: asym(medT, medB)
+  };
+}
+function regLabel(cv){ if (cv==null) return '-'; return cv<0.15 ? 'Alta' : cv<0.25 ? 'Media' : 'Baja'; }
+
+function finishBlock(){
+  clearTimers();
+  B.phase = 'done';
+  var dur = performance.now() - B.t0 - B.pausedMs;
+  var m = computeMetrics(B.trials, dur, B.stray);
+  var prior = S.blocks.filter(function(b){ return b.level===B.level; });
+  var prevBest = bestMed(B.level);
+  var block = {id:Date.now(), date:today(), ts:new Date().toISOString(), level:B.level, size:B.L.size, dist:B.L.dist,
+    n:B.n, dur:Math.round(dur), limitEnd:Math.round(B.limit), trials:B.trials, pauses:B.pauses};
+  for (var k in m) block[k] = m[k];
+  block.rec = !!(prevBest && m.med && m.acc>=0.8 && m.med < prevBest);
+  S.limits[B.level] = Math.round(B.limit);
+  block.unl = false;
+  if (m.acc>=0.85 && B.level===S.unlocked && S.unlocked<NL){ S.unlocked++; block.unl = true; }
+  S.blocks.push(block); save();
+  var level = B.level; B = null;
+  renderResult(block, prior, prevBest, level);
+  show('result');
+}
+
+/* ---------- mapa de respuestas ---------- */
+function cellStats(blocks, size){
+  var cells = []; for (var i=0;i<size*size;i++) cells.push({r:[],m:0,n:0});
+  blocks.forEach(function(b){ (b.trials||[]).forEach(function(t){
+    var c = cells[t.cell]; c.n++; if (t.type==='o') c.r.push(t.rt); else c.m++;
+  }); });
+  return cells.map(function(c){ return {n:c.n, m:c.m, med: c.r.length ? Math.round(median(c.r)) : null}; });
+}
+function mix(a, b, t){
+  var pa = [parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)];
+  var pb = [parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];
+  return pa.map(function(v,i){ return Math.round(v+(pb[i]-v)*t); });
+}
+function lum(rgb){ return (0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])/255; }
+function heatColors(){
+  var css = getComputedStyle(document.documentElement);
+  return [css.getPropertyValue('--heat-0').trim(), css.getPropertyValue('--heat-1').trim()];
+}
+function drawHeat(el, stats, size){
+  var hc = heatColors(), vals = stats.filter(function(s){return s.med!=null;}).map(function(s){return s.med;});
+  var lo = vals.length ? Math.min.apply(null, vals) : 0, hi = vals.length ? Math.max.apply(null, vals) : 1; if (hi-lo<1) hi = lo+1;
+  el.style.gridTemplateColumns = 'repeat('+size+',1fr)';
+  el.style.width = 'min(100%,'+(size*64)+'px)';
+  var h = '';
+  stats.forEach(function(s){
+    if (!s.n){ h += '<div class="none">·</div>'; return; }
+    if (s.med==null){ h += '<div class="none"><span class="x">✕'+(s.m>1?s.m:'')+'</span></div>'; return; }
+    var rgb = mix(hc[0], hc[1], (s.med-lo)/(hi-lo)), fg = lum(rgb)>0.5 ? '#16202D' : '#F3F6F9';
+    h += '<div style="background:rgb('+rgb.join(',')+');color:'+fg+'">'+s.med+(s.m?'<span class="x" style="color:inherit">✕'+(s.m>1?s.m:'')+'</span>':'')+'</div>';
+  });
+  el.innerHTML = h;
+}
+
+/* ---------- resultado ---------- */
+function renderResult(b, prior, prevBest, level){
+  var L = LEVELS[level-1];
+  $('#rLevel').textContent = 'Nivel '+level+', '+L.name;
+  $('#rMed').textContent = b.med!=null ? b.med : '-';
+  var head, msg = [];
+  var priorOk = prior.filter(function(x){return x.med;});
+  if (b.med==null){ head = 'Bloque completado'; msg.push('No ha habido aciertos en este bloque. Prueba otra vez con calma y recorre con la vista toda la cuadrícula.'); }
+  else if (!priorOk.length){ head = 'Primera marca'; msg.push('Este tiempo es tu punto de partida en el nivel. A partir de aquí, cada bloque se compara contigo.'); }
+  else if (b.rec){ head = 'Nuevo récord personal'; msg.push((prevBest-b.med)+' ms más rápido que tu mejor bloque anterior.'); }
+  else {
+    var avg = Math.round(mean(priorOk.map(function(x){return x.med;})));
+    var diff = avg - b.med;
+    if (diff>0){ head = 'Por delante de tu media'; msg.push(diff+' ms más rápido que tu media en este nivel.'); }
+    else { head = 'Bloque completado'; msg.push('Hoy has ido algo más lento que tu media. Es normal que el rendimiento oscile; lo que cuenta es la práctica regular.'); }
+  }
+  if (b.acc<0.7 && b.med!=null) msg.push('Se te han escapado bastantes objetivos. En el próximo bloque, antes de que aparezca, deja la mirada en el centro y abarca toda la cuadrícula.');
+  if (b.dist && b.dtap>=2) msg.push('Has tocado algún distractor: recuerda que solo vale el círculo.');
+  $('#rHead').textContent = head;
+  $('#rMsg').textContent = msg.join(' ');
+  $('#rAcc').textContent = b.c+' de '+b.n;
+  $('#rReg').textContent = regLabel(b.cv);
+  $('#rLim').textContent = (b.limitEnd/1000).toFixed(1).replace('.',',')+' s';
+  drawHeat($('#rHeat'), cellStats([b], b.size), b.size);
+  $('#rUnlock').textContent = b.unl ? 'Nivel '+(level+1)+' desbloqueado: '+LEVELS[level].name+'.' : '';
+  var next = $('#rNext');
+  if (level < maxLevel()){ next.textContent = 'Pasar al nivel '+(level+1); next.onclick = function(){ S.sel = level+1; save(); renderIntro(level+1); }; }
+  else { next.textContent = 'Repetir para mejorar'; next.onclick = function(){ startBlock(level); }; }
+  $('#rRepeat').onclick = function(){ startBlock(level); };
+  $('#rRepeat').style.display = level < maxLevel() ? '' : 'none';
+}
+
+/* ---------- informe ---------- */
+function todayBlocks(){ return S.blocks.filter(function(b){ return b.date===today(); }); }
+function sessionMinutes(tb){ return Math.max(1, Math.round(tb.reduce(function(a,b){return a+b.dur;},0)/60000)); }
+function pooled(tb){
+  /* Une los ensayos del día para la comparación espacial (solo bloques del mismo tamaño se comparan por casilla). */
+  var all = []; tb.forEach(function(b){ (b.trials||[]).forEach(function(t){ all.push(t); }); });
+  return computeMetrics(all, 0, 0);
+}
+function insights(tb){
+  var out = [], levels = [];
+  tb.forEach(function(b){ if (levels.indexOf(b.level)<0) levels.push(b.level); });
+  levels.sort();
+  levels.forEach(function(lv){
+    var L = LEVELS[lv-1];
+    var todayL = tb.filter(function(b){return b.level===lv && b.med;});
+    if (!todayL.length){ out.push('Nivel '+lv+' ('+L.name+'): sin aciertos registrados hoy.'); return; }
+    var bt = Math.min.apply(null, todayL.map(function(b){return b.med;}));
+    var accT = mean(todayL.map(function(b){return b.acc;}));
+    var prev = S.blocks.filter(function(b){ return b.level===lv && b.date<today() && b.med; });
+    var s = 'Nivel '+lv+' ('+L.name+'): mejor mediana '+bt+' ms, aciertos medios '+pct(accT)+'.';
+    if (!prev.length) s += ' Primera sesión en este nivel; queda como línea base.';
+    else {
+      var pb = Math.min.apply(null, prev.map(function(b){return b.med;}));
+      var pm = Math.round(mean(prev.map(function(b){return b.med;})));
+      s += ' Récord previo '+pb+' ms; media de sesiones anteriores '+pm+' ms'+(bt<pb ? '. Nuevo récord personal.' : '.');
+    }
+    out.push(s);
+  });
+  var p = pooled(tb);
+  if (p.medL!=null && p.medR!=null){
+    var a = p.asymLR, omLr = p.nL ? p.omL/p.nL : 0, omRr = p.nR ? p.omR/p.nR : 0;
+    var s2 = 'Izquierda frente a derecha, todos los bloques de hoy: mediana '+p.medL+' ms frente a '+p.medR+' ms ('+sgnPct(a)+'); objetivos perdidos '+p.omL+'/'+p.nL+' frente a '+p.omR+'/'+p.nR+'.';
+    if (Math.abs(a)>=0.15 || Math.abs(omLr-omRr)>=0.15){
+      var slow = (a>0 || omLr>omRr) ? 'izquierdo' : 'derecho';
+      s2 += ' Rendimiento peor en el lado '+slow+': valorar un posible sesgo atencional espacial y repetir en sesiones siguientes para confirmarlo.';
+    } else s2 += ' Sin diferencias relevantes entre lados.';
+    out.push(s2);
+  }
+  if (p.asymTB!=null && Math.abs(p.asymTB)>=0.15) out.push('Arriba frente a abajo: '+p.medT+' ms frente a '+p.medB+' ms ('+sgnPct(p.asymTB)+').');
+  tb.filter(function(b){return b.unl;}).forEach(function(b){ out.push('Ha desbloqueado el nivel '+(b.level+1)+' ('+LEVELS[b.level].name+').'); });
+  var fats = tb.filter(function(b){return b.fat!=null;}).map(function(b){return b.fat;});
+  if (fats.length && mean(fats)>0.10) out.push('Enlentecimiento medio de '+Math.round(mean(fats)*100)+' % en la segunda mitad de los bloques: posible caída de la vigilancia o fatiga, valorar pausas o bloques más cortos.');
+  var cvs = tb.filter(function(b){return b.cv!=null;}).map(function(b){return b.cv;});
+  if (cvs.length && mean(cvs)>0.30) out.push('Variabilidad intraindividual elevada (CV medio '+mean(cvs).toFixed(2)+'). Conviene vigilar la constancia atencional.');
+  var np = tb.reduce(function(a,b){return a+((b.pauses||[]).length);},0);
+  if (np) out.push('Interrupciones: '+np+(np===1?' pausa':' pausas')+' durante los bloques (avisos del sistema, cambio de app o giro de pantalla). El objetivo que estaba en pantalla se anuló y se volvió a presentar; el primer ensayo tras cada pausa va marcado en el CSV.');
+  var dt = tb.reduce(function(a,b){return a+(b.dtap||0);},0), wr = tb.reduce(function(a,b){return a+(b.wrong||0);},0);
+  if (dt+wr>0) out.push('Errores de comisión: '+wr+' toques en casillas vacías y '+dt+' en distractores.');
+  return out;
+}
+function heatGroup(tb){
+  /* El mapa del día usa el tamaño de cuadrícula más practicado hoy. */
+  var bySize = {}; tb.forEach(function(b){ bySize[b.size] = (bySize[b.size]||0) + b.n; });
+  var size = +Object.keys(bySize).sort(function(a,b){ return bySize[b]-bySize[a]; })[0];
+  return {size:size, blocks: tb.filter(function(b){ return b.size===size; })};
+}
+function summaryText(){
+  var tb = todayBlocks();
+  var t = 'Focus Grid. Resultados del '+fmtDate(today())+(S.code?' | Usuario '+S.code:'')+'\n';
+  t += tb.length+' bloques en '+sessionMinutes(tb)+' min.\n';
+  insights(tb).forEach(function(s){ t += '- '+s+'\n'; });
+  return t;
+}
+function fmtAsym(a){ return a!=null ? sgnPct(a) : '-'; }
+function renderReport(){
+  var tb = todayBlocks();
+  $('#repSum').textContent = tb.length ? (S.code?'Usuario '+S.code+'. ':'')+tb.length+(tb.length===1?' bloque':' bloques')+' en '+sessionMinutes(tb)+(sessionMinutes(tb)===1?' minuto':' minutos')+' de práctica el '+fmtDate(today())+'.' : 'Hoy no hay bloques registrados.';
+  $('#repIns').innerHTML = '';
+  insights(tb).forEach(function(s){ var li=document.createElement('li'); li.textContent=s; $('#repIns').appendChild(li); });
+  if (tb.length){
+    var g = heatGroup(tb);
+    drawHeat($('#repHeat'), cellStats(g.blocks, g.size), g.size);
+    $('#repHeatNote').textContent = 'Cuadrícula '+g.size+'×'+g.size+', '+g.blocks.length+(g.blocks.length===1?' bloque':' bloques')+'. Número: mediana en ms. ✕: objetivos perdidos en esa casilla.';
+  } else { $('#repHeat').innerHTML = ''; $('#repHeatNote').textContent = ''; }
+  var rows = '';
+  tb.forEach(function(b){
+    rows += '<tr><td>'+fmtTime(b.ts)+'</td><td>'+b.level+' '+LEVELS[b.level-1].short+'</td><td>'+b.c+'/'+b.n+'</td><td>'+(b.med!=null?b.med:'-')+'</td><td>'+(b.cv!=null?b.cv.toFixed(2):'-')+'</td><td>'+(b.medL!=null?b.medL:'-')+' / '+(b.medR!=null?b.medR:'-')+'</td><td>'+fmtAsym(b.asymLR)+'</td><td>'+(b.wrong+b.dtap)+'</td><td>'+(b.fat!=null?sgnPct(b.fat):'-')+'</td></tr>';
+  });
+  $('#repRows').innerHTML = rows;
+  var txt = summaryText();
+  $('#waLink').href = 'https://wa.me/?text='+encodeURIComponent(txt);
+  $('#mailLink').href = 'mailto:?subject='+encodeURIComponent('Resultados Focus Grid '+fmtDate(today())+(S.code?' - '+S.code:''))+'&body='+encodeURIComponent(txt);
+  $('#sharePdf').disabled = !tb.length;
+  $('#csvBtn').disabled = !tb.length;
+}
+
+/* ---------- CSV ---------- */
+function buildCSV(blocks){
+  var head = ['usuario','fecha','hora_bloque','nivel','cuadricula','distractores','ensayo','casilla','columna','fila','lado','zona_vertical','resultado','tr_ms','limite_ms','toques_vacios','toques_distractor','t_desde_inicio_ms','tras_pausa'];
+  var lines = [head.join(';')];
+  blocks.forEach(function(b){
+    (b.trials||[]).forEach(function(t, i){
+      lines.push([S.code||'', b.date, fmtTime(b.ts), b.level, b.size+'x'+b.size, b.dist, i+1, t.cell+1, t.x+1, t.y+1,
+        t.side==='L'?'izquierda':t.side==='R'?'derecha':'centro', t.vside==='T'?'arriba':t.vside==='B'?'abajo':'centro',
+        t.type==='o'?'acierto':'omision', t.rt!=null?t.rt:'', t.limit, t.wrong, t.dtap, t.t, t.postPause?'si':'no'].join(';'));
+    });
+  });
+  return '﻿'+lines.join('\r\n');
+}
+function fileName(ext){ return 'focusgrid_'+(S.code ? S.code.replace(/[^\w-]+/g,'_')+'_' : '')+today()+'.'+ext; }
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+$('#csvBtn').addEventListener('click', function(){
+  var tb = todayBlocks(); if (!tb.length) return;
+  downloadBlob(new Blob([buildCSV(tb)], {type:'text/csv;charset=utf-8'}), fileName('csv'));
+  toast('Datos descargados');
+});
+
+/* ---------- PDF ---------- */
+function buildPDF(){
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({unit:'mm', format:'a4'});
+  var W = 210, M = 16, y = 0, tb = todayBlocks();
+  var INK = [22,32,45], MUT = [86,98,115], LINE = [199,208,218], ACC = [54,194,224];
+  function ensure(h){ if (y+h > 278){ doc.addPage(); y = 20; } }
+  function section(t){ ensure(14); y += 6; doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor.apply(doc, INK); doc.text(t, M, y); y += 2; doc.setDrawColor.apply(doc, INK); doc.setLineWidth(0.4); doc.line(M, y, W-M, y); y += 6; }
+  function para(t, size, color){ doc.setFont('helvetica','normal'); doc.setFontSize(size||10); doc.setTextColor.apply(doc, color||INK); var lines = doc.splitTextToSize(t, W-2*M); ensure(lines.length*4.6); doc.text(lines, M, y); y += lines.length*4.6 + 1.5; }
+
+  doc.setFillColor.apply(doc, ACC); doc.rect(0,0,W,5,'F');
+  y = 20;
+  doc.setFont('helvetica','bold'); doc.setFontSize(24); doc.setTextColor.apply(doc, INK); doc.text('focus grid', M, y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor.apply(doc, MUT);
+  doc.text('Informe de sesión. Entrenamiento de la atención visoespacial', M, y+6.5);
+  y += 16;
+  var meta = [['Usuario', S.code || 'Sin código'], ['Fecha', fmtDate(today())], ['Tiempo de práctica', sessionMinutes(tb)+' min'], ['Bloques', String(tb.length)]];
+  meta.forEach(function(p, i){
+    var x = M + (i%2)*90, yy = y + Math.floor(i/2)*10;
+    doc.setFontSize(8.5); doc.setTextColor.apply(doc, MUT); doc.text(p[0], x, yy);
+    doc.setFontSize(11.5); doc.setFont('helvetica','bold'); doc.setTextColor.apply(doc, INK); doc.text(p[1], x, yy+4.8); doc.setFont('helvetica','normal');
+  });
+  y += 22;
+
+  section('Resumen');
+  insights(tb).forEach(function(s){ para('- '+s, 10); });
+
+  if (tb.length){
+    var g = heatGroup(tb), st = cellStats(g.blocks, g.size);
+    section('Mapa de respuestas del día (cuadrícula '+g.size+'×'+g.size+')');
+    para('Número: mediana del tiempo de respuesta en esa casilla (ms). Tono más oscuro, más lento. X: objetivos perdidos. Casillas vacías: sin objetivo.', 8.5, MUT);
+    var cs = Math.min(16, 96/g.size), gx = M, gy = y+1;
+    ensure(cs*g.size+8);
+    var vals = st.filter(function(s){return s.med!=null;}).map(function(s){return s.med;});
+    var lo = vals.length?Math.min.apply(null,vals):0, hi = vals.length?Math.max.apply(null,vals):1; if (hi-lo<1) hi=lo+1;
+    st.forEach(function(s, i){
+      var cx = gx + (i%g.size)*cs, cy = gy + Math.floor(i/g.size)*cs;
+      doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.2);
+      if (s.med!=null){
+        var rgb = mix('#E3F6FA', '#0B3A4A', (s.med-lo)/(hi-lo));
+        doc.setFillColor(rgb[0],rgb[1],rgb[2]); doc.rect(cx+0.4, cy+0.4, cs-0.8, cs-0.8, 'FD');
+        doc.setFontSize(Math.max(6, cs*0.45)); doc.setTextColor.apply(doc, lum(rgb)>0.5 ? INK : [243,246,249]);
+        doc.text(String(s.med), cx+cs/2, cy+cs/2+1, {align:'center'});
+      } else doc.rect(cx+0.4, cy+0.4, cs-0.8, cs-0.8);
+      if (s.m){ doc.setTextColor(180,35,24); doc.setFontSize(7); doc.text('X'+(s.m>1?s.m:''), cx+cs-1.2, cy+3, {align:'right'}); }
+    });
+    var p = pooled(g.blocks), tx = gx + cs*g.size + 10, ty = gy+4;
+    [['Izquierda', p.medL, p.omL+'/'+p.nL], ['Derecha', p.medR, p.omR+'/'+p.nR]].forEach(function(r, i){
+      doc.setFontSize(8.5); doc.setTextColor.apply(doc, MUT); doc.text(r[0], tx, ty+i*12);
+      doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor.apply(doc, INK);
+      doc.text((r[1]!=null?r[1]+' ms':'-')+'   perdidos '+r[2], tx, ty+i*12+5); doc.setFont('helvetica','normal');
+    });
+    doc.setFontSize(8.5); doc.setTextColor.apply(doc, MUT); doc.text('Asimetría izquierda-derecha', tx, ty+24);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor.apply(doc, INK); doc.text(fmtAsym(p.asymLR)+(p.asymLR!=null?(p.asymLR>0?'  (izquierda más lenta)':p.asymLR<0?'  (derecha más lenta)':''):''), tx, ty+29); doc.setFont('helvetica','normal');
+    y = gy + cs*g.size + 6;
+  }
+
+  section('Detalle por bloque');
+  var cols = [['Hora',0],['Nivel',13],['Aciertos',32],['Mediana',49],['DE',66],['CV',78],['Izq./Dcha.',91],['Asim.',116],['Vacíos/Distr.',131],['Límite',155],['Fatiga',168]];
+  doc.setFontSize(8); doc.setTextColor.apply(doc, MUT);
+  cols.forEach(function(c){ doc.text(c[0], M+c[1], y); });
+  y += 2; doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.2); doc.line(M, y, W-M, y); y += 5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, INK);
+  tb.forEach(function(b){
+    ensure(7);
+    var v = [fmtTime(b.ts), b.level+' '+LEVELS[b.level-1].short, b.c+'/'+b.n, b.med!=null?b.med+' ms':'-', b.sd!=null?String(b.sd):'-', b.cv!=null?b.cv.toFixed(2):'-',
+      (b.medL!=null?b.medL:'-')+'/'+(b.medR!=null?b.medR:'-'), fmtAsym(b.asymLR), b.wrong+'/'+b.dtap, (b.limitEnd/1000).toFixed(1)+' s', b.fat!=null?sgnPct(b.fat):'-'];
+    v.forEach(function(t,i){ doc.text(t, M+cols[i][1], y); });
+    y += 2; doc.line(M, y, W-M, y); y += 5;
+  });
+
+  section('Respuestas a lo largo de cada bloque');
+  para('Puntos: tiempo de cada acierto en orden de aparición. Línea cian: mediana del bloque. Cruces rojas: objetivos perdidos. Arriba, más lento; abajo, más rápido. Una subida hacia la derecha sugiere caída de la vigilancia.', 8.5, MUT);
+  y += 2;
+  tb.forEach(function(b){
+    ensure(42);
+    doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, INK);
+    doc.text(fmtTime(b.ts)+'   Nivel '+b.level+'. '+LEVELS[b.level-1].name, M, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, MUT);
+    doc.text('Mediana '+(b.med!=null?b.med+' ms':'-')+'    Aciertos '+b.c+'/'+b.n, W-M, y, {align:'right'});
+    var cx = M, cy = y+3, cw = W-2*M-20, ch = 28, errZone = 6, tr = b.trials||[], n = tr.length||1;
+    doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.2); doc.rect(cx, cy, cw, ch);
+    doc.line(cx, cy+ch-errZone, cx+cw, cy+ch-errZone);
+    var px = function(i){ return cx+4 + (n>1 ? i/(n-1) : .5)*(cw-8); };
+    var okv = rtsOf(tr);
+    if (okv.length){
+      var lo = Math.min.apply(null, okv), hi = Math.max.apply(null, okv); if (hi-lo<40){ hi+=20; lo-=20; }
+      var py = function(v){ return cy+ch-errZone-3 - (v-lo)/(hi-lo)*(ch-6-errZone); };
+      if (b.med!=null){ doc.setDrawColor.apply(doc, ACC); doc.setLineWidth(0.9); doc.line(cx, py(b.med), cx+cw, py(b.med)); }
+      doc.setFillColor(22,32,45);
+      tr.forEach(function(t,i){ if (t.type==='o') doc.circle(px(i), py(t.rt), 0.95, 'F'); });
+      doc.setFontSize(7.5); doc.setTextColor.apply(doc, MUT);
+      doc.text(Math.round(hi)+' ms', cx+cw+2, cy+4);
+      doc.text(Math.round(lo)+' ms', cx+cw+2, cy+ch-errZone);
+    }
+    doc.setDrawColor(180,35,24); doc.setLineWidth(0.5);
+    tr.forEach(function(t,i){ if (t.type!=='o'){ var xx = px(i), yy = cy+ch-errZone/2; doc.line(xx-1.3, yy-1.3, xx+1.3, yy+1.3); doc.line(xx-1.3, yy+1.3, xx+1.3, yy-1.3); } });
+    doc.setFontSize(7.5); doc.setTextColor.apply(doc, MUT); doc.text('Perdidos', cx+cw+2, cy+ch-1.5);
+    y = cy+ch+9;
+  });
+
+  section('Glosario para el profesional');
+  [
+    'Mediana: tiempo de respuesta típico de los aciertos (ms), desde que aparece el objetivo hasta que se toca.',
+    'DE y CV: dispersión de los tiempos. El coeficiente de variación (DE/media) es un indicador de variabilidad intraindividual.',
+    'Izq./Dcha.: mediana en cada mitad de la cuadrícula; la columna central (cuadrículas impares) no cuenta. Los objetivos se reparten por igual entre ambos lados.',
+    'Asimetría: (izquierda - derecha) / media de ambas. Positiva, lado izquierdo más lento; negativa, lado derecho más lento. Diferencias de un 15 % o más, sobre todo si se repiten entre sesiones, merecen valoración.',
+    'Vacíos/Distr.: toques en casillas sin objetivo (impulsividad, imprecisión motora) y en distractores (fallo de inhibición, nivel 5).',
+    'Límite: tiempo de permanencia del objetivo alcanzado por la escalera adaptativa (-8 % tras 3 aciertos seguidos, +12 % tras un objetivo perdido).',
+    'Fatiga: cambio porcentual de la mediana entre la primera y la segunda mitad del bloque. Valores positivos indican enlentecimiento.',
+    'Progresión: se abre el siguiente nivel con al menos un 85 % de aciertos. Los datos de cada respuesta pueden descargarse en CSV desde la pantalla de resultados.'
+  ].forEach(function(t){ para(t, 9); });
+
+  var pages = doc.getNumberOfPages();
+  for (var pg=1; pg<=pages; pg++){
+    doc.setPage(pg);
+    doc.setFontSize(7.5); doc.setTextColor.apply(doc, MUT);
+    doc.text('Focus Grid | Neuroinn. Métricas intraindividuales de entrenamiento; no sustituyen una evaluación neuropsicológica normativa.', M, 289);
+    doc.text(pg+'/'+pages, W-M, 289, {align:'right'});
+  }
+  return doc.output('blob');
+}
+window.__fg = {buildPDF:buildPDF, buildCSV:buildCSV, computeMetrics:computeMetrics, makeSequence:makeSequence, state:function(){return S;}};
+
+$('#sharePdf').addEventListener('click', async function(){
+  if (!window.jspdf){ toast('No se pudo cargar el generador de PDF. Comprueba la conexión.'); return; }
+  var btn = this; btn.disabled = true; btn.textContent = 'Preparando PDF';
+  try {
+    var blob = buildPDF(), name = fileName('pdf'), file = null;
+    try { file = new File([blob], name, {type:'application/pdf'}); } catch(e){}
+    if (file && navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:'Informe Focus Grid', text:'Resultados de Focus Grid del '+fmtDate(today())}); toast('Informe compartido'); return; }
+      catch(e){ if (e && e.name==='AbortError') return; }
+    }
+    downloadBlob(blob, name);
+    toast('PDF descargado. Adjúntalo en WhatsApp o en el email.');
+  } catch(e){
+    toast('No se pudo generar el PDF.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Compartir informe en PDF';
+  }
+});
+
+/* ---------- ajustes ---------- */
+function renderSettings(){
+  $('#sCode').value = S.code || '';
+  $('#sTrials').value = String(S.trials);
+  $('#sAll').checked = !!S.unlockAll;
+  $('#sSound').checked = !!S.sound;
+  $('#sWipe').textContent = 'Borrar todos los datos de este dispositivo';
+}
+$('#sCode').addEventListener('input', function(){ S.code = this.value.trim(); save(); });
+$('#sTrials').addEventListener('change', function(){ S.trials = +this.value; save(); });
+$('#sAll').addEventListener('change', function(){ S.unlockAll = this.checked; save(); });
+$('#sSound').addEventListener('change', function(){ S.sound = this.checked; save(); if (S.sound) beep(); });
+$('#sResetLim').addEventListener('click', function(){ S.limits = {}; save(); toast('Ritmo reiniciado en todos los niveles'); });
+var wipeArm = false;
+$('#sWipe').addEventListener('click', function(){
+  if (!wipeArm){ wipeArm = true; this.textContent = 'Toca otra vez para borrar todo'; var self=this; setTimeout(function(){ wipeArm=false; self.textContent='Borrar todos los datos de este dispositivo'; }, 3000); return; }
+  wipeArm = false;
+  S = fresh(); save(); renderSettings(); toast('Datos borrados');
+});
+
+renderHome();
+})();
 </script>
 </body>
 </html>

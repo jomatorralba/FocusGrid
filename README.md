@@ -1,27 +1,38 @@
 # FOCUS GRID
 
-**Ejercicio de atención sostenida y selectiva en el navegador**, con mapa de calor, curva de rendimiento y tiempos de reacción.
+**Entrenamiento de la atención visoespacial**, en el navegador, con un mapa de respuestas por zonas para el profesional. Forma parte de la familia de apps de Neuroinn (Chispa, Faro, Huella, Foco, Tiza…).
 
 🔗 **Pruébalo:** [jomatorralba.github.io/FocusGrid](https://jomatorralba.github.io/FocusGrid/)
 
-![Pantalla de inicio de Focus Grid](screenshot.png)
+![Resultado de un bloque con el mapa de respuestas](screenshot.png)
 
 ## Cómo funciona
 
-En una cuadrícula aparece un cuadrado verde en una posición aleatoria. Hay que pulsarlo lo antes posible y sin errores, durante el tiempo que dure el ejercicio.
+En una cuadrícula aparece un círculo en un lugar impredecible y hay que tocarlo lo antes posible. Cinco niveles:
 
-**Configurable:** tamaño de la cuadrícula (por defecto 6×6), duración (120 s) y cada cuántos segundos aparece un objetivo (3 s).
+| Nivel | Cuadrícula | Qué añade |
+|---|---|---|
+| 1 | 3×3 | Detección y orientación básica |
+| 2 | 4×4 | Más espacio que explorar |
+| 3 | 5×5 | Más espacio que explorar |
+| 4 | 6×6 | Exploración de toda la pantalla |
+| 5 | 6×6 + distractores | Atención selectiva e inhibición: hay cuadrados que no se deben tocar |
 
-## Resultados
+- Se avanza con un **85 % de aciertos**.
+- **Dificultad adaptativa:** el tiempo que el objetivo permanece en pantalla baja un 8 % tras 3 aciertos seguidos y sube un 12 % tras un fallo. El intervalo entre objetivos es aleatorio.
+- **Reparto equilibrado:** siempre aparecen los mismos objetivos a la izquierda que a la derecha, recorriendo todas las casillas antes de repetir.
+- **Interrupciones:** si la pantalla se interrumpe (avisos del iPad, notificaciones, cambio de app, giro), la tarea se pausa sin perder lo hecho. El objetivo interrumpido no cuenta como fallo y se vuelve a presentar.
 
-- Tiempo de reacción medio, objetivos acertados y objetivos perdidos.
-- **Mapa de calor** de los tiempos de reacción por posición: muestra si hay zonas de la pantalla donde la respuesta es más lenta (útil para explorar sesgos espaciales).
-- **Curva temporal** del tiempo de reacción a lo largo del ejercicio: muestra la fatiga o la caída de la atención sostenida.
-- Tabla completa con cada respuesta (tiempo, tiempo de reacción y posición X/Y).
+## Para el profesional
+
+- Mediana de tiempo de respuesta, variabilidad intraindividual (CV), omisiones, toques en vacío y en distractores, fatiga dentro del bloque.
+- **Mapa de respuestas por casilla** y comparación **izquierda-derecha** y **arriba-abajo** (asimetría y omisiones por lado), útil para explorar sesgos atencionales espaciales como la heminegligencia.
+- Informe en **PDF** para compartir por WhatsApp o email, y **CSV** con cada respuesta.
+- Código de usuario sin nombres; los datos se guardan solo en el dispositivo.
 
 ## Uso
 
-Es un único archivo `index.html`, sin instalación. Ábrelo en el navegador o usa el enlace de arriba. Funciona en ordenador y tablet. Las gráficas usan Chart.js desde CDN.
+Abre el enlace en cualquier navegador. En iPad se recomienda **añadirla a la pantalla de inicio** (Safari → Compartir → «Añadir a pantalla de inicio»): así se abre a pantalla completa, sin barras ni avisos de Safari.
 
 ---
 
@@ -30,7 +41,7 @@ Es un único archivo `index.html`, sin instalación. Ábrelo en el navegador o u
 **José María Torralba Muñoz**, neuropsicólogo clínico y CEO de **Neuroinn** (Granada).
 Más proyectos en [github.com/jomatorralba](https://github.com/jomatorralba).
 
-> Herramienta de entrenamiento y exploración. No es un test estandarizado ni sustituye una evaluación neuropsicológica.
+> Herramienta de entrenamiento. Sus métricas son intraindividuales y no sustituyen una evaluación neuropsicológica con baremos normativos.
 
 ## Licencia
 
